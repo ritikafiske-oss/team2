@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener API | Developer Documentation</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #334155;
+            line-height: 1.7;
+        }
+
+        header {
+            background: #0f172a;
+            color: white;
+            padding: 45px 8%;
+        }
+
+        header h1 {
+            margin: 10px 0;
+            font-size: 34px;
+        }
+
+        header p {
+            color: #cbd5e1;
+        }
+
+        .badge {
+            background: #1d4ed8;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .layout {
+            display: flex;
+            max-width: 1450px;
+            margin: auto;
+        }
+
+        nav {
+            width: 250px;
+            padding: 30px 20px;
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        nav a {
+            display: block;
+            text-decoration: none;
+            color: #475569;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        nav a:hover {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        main {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
+        }
+
+        section {
+            background: white;
+            padding: 28px;
+            margin-bottom: 24px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        h2 {
+            color: #0f172a;
+            margin-top: 0;
+        }
+
+        h3 {
+            color: #1e293b;
+        }
+
+        pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 13px;
+        }
+
+        code {
+            font-family: Consolas, monospace;
+        }
+
+        .endpoint {
+            background: #f1f5f9;
+            padding: 14px;
+            border-radius: 6px;
+            overflow-wrap: anywhere;
+        }
+
+        .method {
+            display: inline-block;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .post { background: #16a34a; }
+        .get { background: #2563eb; }
+        .put { background: #d97706; }
+        .delete { background: #dc2626; }
+        .patch { background: #7c3aed; }
+
+        .notice {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            padding: 16px;
+            margin: 20px 0;
+        }
+
+        .warning {
+            background: #fffbeb;
+            border-left: 4px solid #d97706;
+            padding: 16px;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 12px;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        footer {
+            background: #0f172a;
+            color: #cbd5e1;
+            padding: 25px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            nav {
+                width: 100%;
+            }
+
+            main {
+                padding: 15px;
+            }
+
+            section {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <span class="badge">REST API v1</span>
+
+    <h1>URL Shortener &amp; QR Code Generator API</h1>
+
+    <p>Developer Documentation | API Integration Guide</p>
+
+    <p>
+        Shorten URLs, generate QR codes and integrate
+        link management into your applications.
+    </p>
+</header>
+
+<div class="layout">
+
+    <nav>
+        <h3>Documentation</h3>
+
+<a href="#overview">1. Overview</a>
+
+<a href="#getting-started">2. Getting Started</a>
+
+<a href="#authentication">3. Authentication</a>
+
+<a href="#login">4. User Login</a>
+
+<a href="#api-key-management">5. API Key Management</a>
+
+<a href="#documentation-access">6. Access API Documentation</a>
+
+<a href="#session-management">7. Token and Session Management</a>
+
+<a href="#shorten">8. URL Shortening</a>
+
+<a href="#url-management">9. URL Management</a>
+
+<a href="#qr">10. QR Code Management</a>
+
+<a href="#analytics">11. Analytics and Dashboard</a>
+
+<a href="#redirect">12. Redirect API</a>
+
+<a href="#admin">13. Super Admin APIs</a>
+
+<a href="#endpoints">14. Complete API Reference</a>
+
+<a href="#integration">15. Node.js Integration</a>
+
+<a href="#permissions">16. Feature Permissions</a>
+
+<a href="#errors">17. Error Codes</a>
+
+<a href="#security">18. Security Guidelines</a>
+    </nav>
+
+    <main>
+
+        <section id="overview">
+
+            <h2>1. API Overview</h2>
+
+            <p>
+                The URL Shortener and QR Code Generator API
+                is a RESTful service that enables developers
+                to integrate URL shortening, link management
+                and QR code functionality into their applications.
+            </p>
+
+            <h3>Base URL</h3>
+
+            <pre><code>http://localhost:3000/api/v1</code></pre>
+
+            <div class="notice">
+                This is the local development URL.
+                For remote integration, use the publicly
+                accessible HTTPS base URL provided by the administrator.
+            </div>
+
+            <h3>Supported Features</h3>
+
+            <ul>
+                <li>URL shortening</li>
+                <li>Custom URL aliases</li>
+                <li>URL management</li>
+                <li>QR code generation</li>
+                <li>QR code viewing and downloading</li>
+                <li>Role-based access control</li>
+                <li>Feature-based permissions</li>
+                <li>API key authentication</li>
+                <li>JWT authentication</li>
+            </ul>
+
+        </section>
+
+        <section id="getting-started">
+
+           <h2>2. Getting Started</h2>
+
+<ol>
+    <li>Contact the Super Admin to create an account.</li>
+
+    <li>Receive your account creation confirmation email.</li>
+
+    <li>Log in using your registered email and password.</li>
+
+    <li>Receive your access token and refresh token.</li>
+
+    <li>Generate your unique API key using your access token.</li>
+
+    <li>Store your API key securely.</li>
+
+    <li>Access the API documentation using the x-api-key header.</li>
+
+    <li>Integrate the API endpoints according to your assigned permissions.</li>
+</ol> 
+        </section>
+
+        <section id="authentication">
+
+           <h2>3. Authentication</h2>
+
+<p>
+    The API uses JWT authentication and API key authentication
+    to provide secure access to its resources.
+</p>
+
+<h3>3.1 JWT Authentication</h3>
+
+<p>
+    Users receive an access token and refresh token after
+    successfully logging in using their email and password.
+</p>
+
+<pre><code>Authorization: Bearer YOUR_ACCESS_TOKEN</code></pre>
+
+<p>JWT authentication is required for:</p>
+
+<ul>
+    <li>Getting current user information.</li>
+    <li>Checking API key status.</li>
+    <li>Generating an API key.</li>
+    <li>Rotating an API key.</li>
+    <li>Logging out.</li>
+</ul>
+
+<h3>3.2 API Key Authentication</h3>
+
+<p>
+    Users can generate their unique API key after successful
+    login. The API key must be included in the request header.
+</p>
+
+<pre><code>x-api-key: YOUR_API_KEY</code></pre>
+
+<p>API key authentication is required for:</p>
+
+<ul>
+    <li>Accessing protected API documentation.</li>
+    <li>Accessing authorized API resources.</li>
+    <li>Super Admin operations with a Super Admin API key.</li>
+</ul>
+
+<h3>3.3 Combined Authentication</h3>
+
+<p>
+    Protected user operations require both a valid API key
+    and a valid JWT access token.
+</p>
+
+<pre><code>x-api-key: YOUR_API_KEY
+Authorization: Bearer YOUR_ACCESS_TOKEN
+Content-Type: application/json</code></pre>
+
+<p>
+    The API key and access token must belong to the same user.
+    Access is also subject to the user's assigned permissions.
+</p>
+
+<h3>3.4 Authentication Endpoints</h3>
+
+<p>
+    Login requires registered email and password.
+    Token refresh requires a valid refresh token.
+    Neither endpoint requires an API key.
+</p>
+
+<h3>3.5 Security Guidelines</h3>
+
+<ul>
+    <li>Never share your API key or authentication tokens.</li>
+    <li>Store credentials securely on the server side.</li>
+    <li>Never expose credentials in public repositories.</li>
+    <li>Use HTTPS in production environments.</li>
+    <li>Rotate compromised API keys immediately.</li>
+    <li>Use refresh tokens to renew expired access tokens.</li>
+</ul>
+
+        </section>
+
+        <section id="login">
+
+            <h2>4. User Login</h2>
+
+<p>
+    Authenticate using your registered email and password
+    to obtain an access token and refresh token.
+</p>
+
+<h3>Endpoint</h3>
+
+<pre><code>POST /api/v1/auth/login</code></pre>
+
+<h3>Request Headers</h3>
+
+<pre><code>Content-Type: application/json</code></pre>
+
+<h3>Request Body</h3>
+
+<pre><code>{
+    "email": "user@example.com",
+    "password": "YOUR_PASSWORD"
+}</code></pre>
+
+<h3>Example Success Response — 200 OK</h3>
+
+<pre><code>{
+    "success": true,
+    "message": "Login successful",
+    "data": {
+        "user": {
+            "id": 30,
+            "username": "testuser",
+            "email": "user@example.com"
+        },
+        "token": "YOUR_ACCESS_TOKEN",
+        "refresh_token": "YOUR_REFRESH_TOKEN",
+        "refresh_token_expires_at": "EXPIRATION_DATE"
+    }
+}</code></pre>
+
+<h3>Response Status Codes</h3>
+
+<ul>
+    <li>200 — Login successful.</li>
+    <li>400 — Invalid request data.</li>
+    <li>401 — Invalid email or password.</li>
+    <li>429 — Too many login attempts.</li>
+    <li>500 — Internal server error.</li>
+</ul>
+
+<div class="warning">
+    An API key is not required for login.
+    Store your access token and refresh token securely.
+    Never expose your password or authentication tokens.
+</div>
+
+        </section>
+<section id="api-key-management">
+
+    <h2>5. API Key Management</h2>
+
+    <p>
+        Authenticated users can check, generate and rotate
+        their API keys without contacting the Super Admin.
+    </p>
+
+    <h3>5.1 Check API Key Status</h3>
+
+    <pre><code>GET /api/v1/auth/api-key</code></pre>
+
+    <h4>Request Headers</h4>
+
+    <pre><code>Authorization: Bearer YOUR_ACCESS_TOKEN</code></pre>
+
+    <h4>Example Response — 200 OK</h4>
+
+    <pre><code>{
+    "success": true,
+    "message": "No API key generated yet",
+    "data": {
+        "has_api_key": false
+    }
+}</code></pre>
+
+    <p>
+        If an API key already exists, this endpoint returns
+        its prefix, active status, expiration status,
+        revocation status and usage information.
+        The complete API key is not returned.
+    </p>
+
+    <h3>5.2 Generate API Key</h3>
+
+    <pre><code>POST /api/v1/auth/api-key/generate</code></pre>
+
+    <h4>Request Headers</h4>
+
+    <pre><code>Authorization: Bearer YOUR_ACCESS_TOKEN</code></pre>
+
+    <p>No request body is required.</p>
+
+    <h4>Example Response — 201 Created</h4>
+
+    <pre><code>{
+    "success": true,
+    "message": "API key generated successfully",
+    "data": {
+        "api_key": "YOUR_GENERATED_API_KEY"
+    }
+}</code></pre>
+
+    <div class="warning">
+        Save your API key securely. The complete key is
+        displayed only when generated or rotated.
+    </div>
+
+    <h3>5.3 Rotate API Key</h3>
+
+    <pre><code>POST /api/v1/auth/api-key/rotate</code></pre>
+
+    <h4>Request Headers</h4>
+
+    <pre><code>Authorization: Bearer YOUR_ACCESS_TOKEN
+Content-Type: application/json</code></pre>
+
+    <h4>Request Body</h4>
+
+    <pre><code>{
+    "password": "YOUR_CURRENT_PASSWORD"
+}</code></pre>
+
+    <h4>Example Response — 200 OK</h4>
+
+    <pre><code>{
+    "success": true,
+    "message": "API key rotated successfully",
+    "data": {
+        "api_key": "YOUR_NEW_API_KEY"
+    }
+}</code></pre>
+
+    <p>
+        After successful rotation, the previous API key
+        becomes invalid. Update your integrations with
+        the newly generated key.
+    </p>
+
+    <h3>5.4 Response Status Codes</h3>
+
+    <ul>
+        <li>200 — Key information retrieved or key rotated.</li>
+        <li>201 — API key generated successfully.</li>
+        <li>400 — Invalid request data.</li>
+        <li>401 — Invalid authentication or password.</li>
+        <li>403 — Operation forbidden or key revoked.</li>
+        <li>404 — API key not found during rotation.</li>
+        <li>409 — API key already exists during generation.</li>
+        <li>429 — API key management rate limit exceeded.</li>
+        <li>500 — Internal server error.</li>
+    </ul>
+
+    <div class="warning">
+        API key generation and rotation are limited to
+        five combined requests per user within 15 minutes.
+        Revoked or expired keys cannot be rotated through
+        self-service. Contact the Super Admin for assistance.
+    </div>
+
+</section>
+
+<section id="documentation-access">
+
+    <h2>6. Access API Documentation</h2>
+
+    <p>
+        API documentation is protected and accessible only
+        through a valid API key.
+    </p>
+
+    <h3>Endpoint</h3>
+
+    <pre><code>GET /api/v1/docs</code></pre>
+
+    <h3>Request Headers</h3>
+
+    <pre><code>x-api-key: YOUR_API_KEY</code></pre>
+
+    <p>
+        An access token is not required for this endpoint.
+        The same API key is used for documentation access
+        and authorized API operations.
+    </p>
+
+    <h3>Access Using Postman</h3>
+
+    <ol>
+        <li>Create a new GET request.</li>
+        <li>Enter http://localhost:3000/api/v1/docs</li>
+        <li>Open the Headers tab.</li>
+        <li>Add x-api-key as the header name.</li>
+        <li>Enter your generated API key as its value.</li>
+        <li>Click Send.</li>
+        <li>View the HTML documentation in the response.</li>
+    </ol>
+
+    <h3>Response Status Codes</h3>
+
+    <ul>
+        <li>200 - API documentation retrieved successfully.</li>
+        <li>401 - Missing, invalid, expired or revoked API key.</li>
+        <li>429 - API rate limit exceeded.</li>
+        <li>500 - Internal server error.</li>
+    </ul>
+
+    <div class="warning">
+        Never include your API key in the URL or query
+        parameters. Always use the x-api-key request header.
+    </div>
+
+    <p>
+        The localhost address is intended for local development.
+        External integrations require a deployed API base URL.
+    </p>
+
+</section>
+
+<section id="session-management">
+
+    <h2>7. Token and Session Management</h2>
+
+    <h3>7.1 Refresh Access Token</h3>
+
+    <p>
+        Use a valid refresh token to obtain a new access
+        token without logging in again.
+    </p>
+
+    <pre><code>POST /api/v1/auth/refresh</code></pre>
+
+    <h4>Request Headers</h4>
+
+    <pre><code>Content-Type: application/json</code></pre>
+
+    <h4>Request Body</h4>
+
+    <pre><code>{
+    "refresh_token": "YOUR_REFRESH_TOKEN"
+}</code></pre>
+
+    <h4>Example Response - 200 OK</h4>
+
+    <pre><code>{
+    "success": true,
+    "data": {
+        "token": "NEW_ACCESS_TOKEN",
+        "refresh_token": "NEW_REFRESH_TOKEN",
+        "refresh_token_expires_at": "EXPIRATION_DATE"
+    }
+}</code></pre>
+
+    <div class="warning">
+        Always replace your previous access token and refresh
+        token with the newly returned tokens. Reusing a rotated
+        refresh token may result in session revocation.
+    </div>
+
+    <h3>7.2 Get Current User</h3>
+
+    <p>
+        Retrieve the profile information of the
+        currently authenticated user.
+    </p>
+
+    <pre><code>GET /api/v1/auth/me</code></pre>
+
+    <h4>Request Headers</h4>
+
+    <pre><code>Authorization: Bearer YOUR_ACCESS_TOKEN</code></pre>
+
+    <p>
+        The response contains the authenticated user's
+        profile information, including username, email
+        and role.
+    </p>
+
+    <h3>7.3 Logout</h3>
+
+    <p>
+        Terminate the current authentication session
+        and revoke its authentication credentials.
+    </p>
+
+    <pre><code>POST /api/v1/auth/logout</code></pre>
+
+    <h4>Request Headers</h4>
+
+    <pre><code>Authorization: Bearer YOUR_ACCESS_TOKEN</code></pre>
+
+    <p>No request body is required.</p>
+
+    <h4>Example Response - 200 OK</h4>
+
+    <pre><code>{
+    "success": true,
+    "message": "Logged out successfully"
+}</code></pre>
+
+    <p>
+        After logout, the user must log in again to
+        obtain a new authentication session.
+        Logout does not revoke the user's API key.
+    </p>
+
+    <h3>7.4 Response Status Codes</h3>
+
+    <ul>
+        <li>200 - Request completed successfully.</li>
+        <li>400 - Invalid request data.</li>
+        <li>401 - Invalid, expired or revoked token.</li>
+        <li>429 - Rate limit exceeded.</li>
+        <li>500 - Internal server error.</li>
+    </ul>
+
+    <div class="warning">
+        An API key is not required for these endpoints.
+        Refresh requires a refresh token, while profile
+        access and logout require a valid access token.
+    </div>
+
+</section>
+        <section id="shorten">
+
+           <h2>8. URL Shortening</h2>
+
+<p>
+    Convert long URLs into short, shareable links.
+    Users must have permission to create short links.
+</p>
+<h3>Short Code Generation Rules</h3>
+
+<p>
+    Every newly generated short code contains exactly six
+    characters in the format ABC123.
+</p>
+
+<ul>
+    <li>First three characters: uppercase letters (A-Z).</li>
+    <li>Last three characters: numeric digits (0-9).</li>
+    <li>Short codes are randomly generated.</li>
+    <li>Short codes are unique across all users.</li>
+    <li>Total possible combinations: 17,576,000.</li>
+</ul>
+
+<h3>Duplicate Detection and Regeneration</h3>
+
+<ul>
+    <li>The system generates a random six-character short code.</li>
+    <li>The generated code is checked against existing short codes
+        and custom aliases in the database.</li>
+    <li>If a duplicate is detected, another code is generated
+        automatically.</li>
+    <li>Database duplicate-entry errors also trigger regeneration.</li>
+    <li>The system allows a maximum of 10 generation attempts.</li>
+    <li>If all attempts fail, the API returns 503 Service Unavailable.</li>
+</ul>
+
+<h3>Short Code Example</h3>
+
+<pre><code>Original URL: https://www.example.com
+Short Code: ABC123
+Short URL: http://localhost:3000/ABC123</code></pre>
+
+<p>
+    Previously generated short codes remain valid.
+    The new format applies only to newly generated short codes.
+</p>
+<h3>Endpoint</h3>
+
+<pre><code>POST /api/v1/urls/shorten</code></pre>
+
+<h3>Request Headers</h3>
+
+<pre><code>Content-Type: application/json
+x-api-key: YOUR_API_KEY
+Authorization: Bearer YOUR_ACCESS_TOKEN</code></pre>
+
+<h3>Request Body</h3>
+
+<pre><code>{
+    "original_url": "https://www.example.com",
+    "title": "Example Website",
+    "description": "Example short link"
+}</code></pre>
+
+<h3>Request Parameters</h3>
+
+<ul>
+    <li>original_url - Required. The original destination URL.</li>
+    <li>custom_alias - Optional. A unique custom alias.</li>
+    <li>title - Optional. Title of the URL.</li>
+    <li>description - Optional. Description of the URL.</li>
+    <li>expires_at - Optional. Expiration date and time.</li>
+</ul>
+
+<h3>Response Status Codes</h3>
+
+<ul>
+    <li>201 - Short URL created successfully.</li>
+    <li>400 - Invalid request data.</li>
+    <li>401 - Invalid or missing authentication credentials.</li>
+    <li>403 - Insufficient permissions or authentication mismatch.</li>
+    <li>409 - Duplicate custom alias.</li>
+    <li>429 - Rate limit exceeded.</li>
+    <li>500 - Internal server error.</li>
+<li>503 - Unable to generate a unique short code
+    after 10 attempts. Please try again.</li>
+</ul>
+
+<div class="warning">
+    The API key and JWT access token must belong to
+    the same user. The user must have shortlinks
+    creation permission.
+</div>
+
+        </section>
+
+    <section id="url-management">
+
+    <h2>9. URL Management</h2>
+
+    <p>
+        Manage existing short URLs according to your
+        assigned shortlinks permissions.
+    </p>
+
+    <h3>Required Request Headers</h3>
+
+    <pre><code>x-api-key: YOUR_API_KEY
+Authorization: Bearer YOUR_ACCESS_TOKEN</code></pre>
+
+    <h3>9.1 Get URL Details</h3>
+
+    <pre><code>GET /api/v1/urls/:shortCode</code></pre>
+
+    <p>
+        Retrieve the details of a specific short URL.
+        Requires view permission.
+    </p>
+
+    <h3>9.2 Get User's URLs</h3>
+
+    <pre><code>GET /api/v1/urls</code></pre>
+
+    <p>
+        Retrieve URLs belonging to the authenticated user.
+        Requires view permission.
+    </p>
+
+    <h3>9.3 Update URL</h3>
+
+    <pre><code>PUT /api/v1/urls/:shortCode</code></pre>
+
+    <p>
+        Update an existing URL.
+        Requires update permission.
+    </p>
+
+    <h4>Additional Request Header</h4>
+
+    <pre><code>Content-Type: application/json</code></pre>
+
+    <h4>Example Request Body</h4>
+
+    <pre><code>{
+    "original_url": "https://www.example.com",
+    "title": "Updated Title",
+    "description": "Updated description"
+}</code></pre>
+
+    <h3>9.4 Delete URL</h3>
+
+    <pre><code>DELETE /api/v1/urls/:shortCode</code></pre>
+
+    <p>
+        Delete an existing URL.
+        Requires delete permission.
+    </p>
+
+    <h3>9.5 Toggle URL Active Status</h3>
+
+    <pre><code>PATCH /api/v1/urls/:shortCode/toggle</code></pre>
+
+    <p>
+        Activate or deactivate an existing short URL.
+        Requires update permission.
+        No request body is required.
+    </p>
+
+    <h3>9.6 Required Permissions</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Operation</th>
+                <th>Permission</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Create URL</td>
+                <td>can_create</td>
+            </tr>
+            <tr>
+                <td>View URLs</td>
+                <td>can_view</td>
+            </tr>
+            <tr>
+                <td>Update URL</td>
+                <td>can_update</td>
+            </tr>
+            <tr>
+                <td>Toggle URL</td>
+                <td>can_update</td>
+            </tr>
+            <tr>
+                <td>Delete URL</td>
+                <td>can_delete</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="warning">
+        Normal users can manage only their own URLs,
+        subject to assigned permissions.
+        Super Admin has broader management access.
+        Replace :shortCode with the actual short code
+        before sending a request.
+    </div>
+
+</section>
+
+<section id="qr">
+
+    <h2>10. QR Code Management</h2>
+
+    <p>
+        Generate, view, download, regenerate and delete
+        QR codes associated with shortened URLs.
+    </p>
+
+    <h3>Required Request Headers</h3>
+
+    <pre><code>x-api-key: YOUR_API_KEY
+Authorization: Bearer YOUR_ACCESS_TOKEN</code></pre>
+
+    <h3>10.1 Generate QR Code</h3>
+
+    <pre><code>POST /api/v1/urls/:shortCode/qr</code></pre>
+
+    <p>
+        Generate a QR code for an existing short URL.
+        Requires QR code creation permission.
+    </p>
+
+    <h3>10.2 View QR Code</h3>
+
+    <pre><code>GET /api/v1/urls/:shortCode/qr</code></pre>
+
+    <p>
+        Retrieve the existing QR code.
+        Requires QR code view permission.
+    </p>
+
+    <h3>10.3 Download QR Code</h3>
+
+    <pre><code>GET /api/v1/urls/:shortCode/qr/download</code></pre>
+
+    <p>
+        Download the generated QR code image.
+        Requires QR code view permission.
+    </p>
+
+    <h3>10.4 Regenerate QR Code</h3>
+
+    <pre><code>PUT /api/v1/urls/:shortCode/qr</code></pre>
+
+    <p>
+        Replace an existing QR code with a newly generated
+        QR code. Requires QR code update permission.
+    </p>
+
+    <h3>10.5 Delete QR Code</h3>
+
+    <pre><code>DELETE /api/v1/urls/:shortCode/qr</code></pre>
+
+    <p>
+        Delete the QR code associated with a short URL
+        without deleting the short URL itself.
+        Requires QR code delete permission.
+    </p>
+
+    <h3>10.6 Required Permissions</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Operation</th>
+                <th>Permission</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Generate QR Code</td>
+                <td>can_create</td>
+            </tr>
+            <tr>
+                <td>View QR Code</td>
+                <td>can_view</td>
+            </tr>
+            <tr>
+                <td>Download QR Code</td>
+                <td>can_view</td>
+            </tr>
+            <tr>
+                <td>Regenerate QR Code</td>
+                <td>can_update</td>
+            </tr>
+            <tr>
+                <td>Delete QR Code</td>
+                <td>can_delete</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="warning">
+        Replace :shortCode with the actual short code.
+        The API key and access token must belong to
+        the same user. QR code permissions must be
+        assigned by the Super Admin.
+    </div>
+
+</section>
+<section id="analytics">
+
+    <h2>11. Analytics and Dashboard</h2>
+
+    <p>
+        Access URL analytics and dashboard statistics
+        according to your assigned permissions.
+    </p>
+
+    <h3>Required Request Headers</h3>
+
+    <pre><code>x-api-key: YOUR_API_KEY</code></pre>
+
+    <h3>11.1 Get Individual URL Analytics</h3>
+
+    <pre><code>GET /api/v1/urls/:shortCode/analytics</code></pre>
+
+    <p>
+        Retrieve analytics associated with a specific
+        shortened URL.
+    </p>
+
+    <h4>Required Permission</h4>
+
+    <pre><code>Feature: shortlinks
+Permission: can_view</code></pre>
+
+    <p>No request body is required.</p>
+
+    <h3>11.2 Get Dashboard Statistics</h3>
+
+    <pre><code>GET /api/v1/dashboard</code></pre>
+
+    <p>
+        Retrieve dashboard statistics based on the
+        authenticated user's access level.
+    </p>
+
+    <h4>Required Permission</h4>
+
+    <pre><code>Feature: shortlinks
+Permission: can_view</code></pre>
+
+    <p>No request body is required.</p>
+
+    <h3>11.3 Required Permissions</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Operation</th>
+                <th>Feature</th>
+                <th>Permission</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>View URL Analytics</td>
+                <td>shortlinks</td>
+                <td>can_view</td>
+            </tr>
+            <tr>
+                <td>View Dashboard Statistics</td>
+                <td>shortlinks</td>
+                <td>can_view</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="warning">
+        A valid API key is required.
+        Normal users must have shortlinks view permission.
+        Replace :shortCode with the actual short code
+        when requesting individual URL analytics.
+    </div>
+
+</section>
+<section id="redirect">
+
+    <h2>12. Redirect API</h2>
+
+    <p>
+        Redirect visitors from a shortened URL to its
+        original destination URL.
+    </p>
+
+    <h3>Endpoint</h3>
+
+    <pre><code>GET /:shortCode</code></pre>
+
+    <h3>Example</h3>
+
+    <pre><code>http://localhost:3000/ABC123</code></pre>
+
+    <h3>Authentication</h3>
+
+    <p>
+        This is a public endpoint. Visitors do not need
+        an API key or JWT access token to open a short URL.
+    </p>
+
+    <h3>Redirect Conditions</h3>
+
+    <ul>
+        <li>The short code must exist.</li>
+        <li>The short URL must be active.</li>
+        <li>The short URL must not be expired.</li>
+    </ul>
+
+    <h3>Analytics Tracking</h3>
+
+    <p>
+        Short URL visits are tracked for analytics.
+        The collected information helps authorized users
+        monitor the performance of their shortened URLs.
+    </p>
+
+    <h3>Rate Limiting</h3>
+
+    <p>
+        Public redirect requests are subject to rate
+        limiting to prevent excessive traffic and abuse.
+    </p>
+
+    <div class="warning">
+        Replace :shortCode with the actual short code.
+        Inactive, expired or nonexistent short URLs
+        cannot be used for successful redirection.
+    </div>
+
+</section>
+
+<section id="admin">
+
+    <h2>13. Super Admin APIs</h2>
+
+    <p>
+        Super Admin APIs provide centralized control over
+        user accounts, feature permissions and API keys.
+        These endpoints are restricted to Super Admin users.
+    </p>
+
+    <h3>Required Request Headers</h3>
+
+    <pre><code>x-api-key: YOUR_SUPERADMIN_API_KEY</code></pre>
+
+    <h3>13.1 User Management</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Method</th>
+                <th>Endpoint</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>POST</td>
+                <td>/api/v1/admin/users</td>
+                <td>Create a user account</td>
+            </tr>
+            <tr>
+                <td>GET</td>
+                <td>/api/v1/admin/users</td>
+                <td>Retrieve all users</td>
+            </tr>
+            <tr>
+                <td>GET</td>
+                <td>/api/v1/admin/users/:userId</td>
+                <td>Retrieve user details</td>
+            </tr>
+            <tr>
+                <td>PUT</td>
+                <td>/api/v1/admin/users/:userId</td>
+                <td>Update user information</td>
+            </tr>
+            <tr>
+                <td>DELETE</td>
+                <td>/api/v1/admin/users/:userId</td>
+                <td>Delete a user account</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h4>Create User - Example Request Body</h4>
+
+    <pre><code>{
+    "username": "testuser",
+    "email": "user@example.com",
+    "password": "YOUR_INITIAL_PASSWORD"
+}</code></pre>
+
+    <p>
+        A welcome email is sent after account creation.
+        API keys are not automatically generated during
+        user creation.
+    </p>
+
+    <h3>13.2 Feature Permission Management</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Method</th>
+                <th>Endpoint</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>GET</td>
+                <td>/api/v1/admin/users/:userId/permissions</td>
+                <td>Retrieve user permissions</td>
+            </tr>
+            <tr>
+                <td>PUT</td>
+                <td>/api/v1/admin/users/:userId/permissions/:feature</td>
+                <td>Assign or update permissions</td>
+            </tr>
+            <tr>
+                <td>DELETE</td>
+                <td>/api/v1/admin/users/:userId/permissions/:feature</td>
+                <td>Revoke feature permissions</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h4>Supported Features</h4>
+
+    <ul>
+        <li>shortlinks</li>
+        <li>qr_codes</li>
+    </ul>
+
+    <h4>Example Permission Request Body</h4>
+
+    <pre><code>{
+    "can_view": true,
+    "can_create": true,
+    "can_update": true,
+    "can_delete": true
+}</code></pre>
+
+    <h3>13.3 Administrative API Key Management</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Method</th>
+                <th>Endpoint</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>POST</td>
+                <td>/api/v1/admin/users/:userId/api-key/rotate</td>
+                <td>Issue or rotate a user's API key</td>
+            </tr>
+            <tr>
+                <td>PATCH</td>
+                <td>/api/v1/admin/users/:userId/api-key/revoke</td>
+                <td>Revoke an existing user's API key</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>13.4 Administrative Security</h3>
+
+    <div class="warning">
+        Normal users cannot access Super Admin endpoints.
+        Replace :userId with the target user's ID and
+        :feature with the supported feature name.
+        Include Content-Type: application/json for
+        requests containing JSON bodies.
+    </div>
+
+</section>
+        <section id="endpoints">
+
+          <h2>14. Complete API Reference</h2>
+
+<p>
+    The following table lists the available API endpoints
+    and their authentication requirements.
+</p>
+
+<h3>Authentication and Session Management</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Method</th>
+            <th>Endpoint</th>
+            <th>Authentication</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>POST</td>
+            <td>/api/v1/auth/login</td>
+            <td>Email and Password</td>
+        </tr>
+        <tr>
+            <td>POST</td>
+            <td>/api/v1/auth/refresh</td>
+            <td>Refresh Token</td>
+        </tr>
+        <tr>
+            <td>GET</td>
+            <td>/api/v1/auth/me</td>
+            <td>JWT</td>
+        </tr>
+        <tr>
+            <td>POST</td>
+            <td>/api/v1/auth/logout</td>
+            <td>JWT</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>User API Key Management</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Method</th>
+            <th>Endpoint</th>
+            <th>Authentication</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>GET</td>
+            <td>/api/v1/auth/api-key</td>
+            <td>JWT</td>
+        </tr>
+        <tr>
+            <td>POST</td>
+            <td>/api/v1/auth/api-key/generate</td>
+            <td>JWT</td>
+        </tr>
+        <tr>
+            <td>POST</td>
+            <td>/api/v1/auth/api-key/rotate</td>
+            <td>JWT + Password</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>API Documentation</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Method</th>
+            <th>Endpoint</th>
+            <th>Authentication</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>GET</td>
+            <td>/api/v1/docs</td>
+            <td>API Key</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>URL Management</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Method</th>
+            <th>Endpoint</th>
+            <th>Authentication</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>POST</td>
+            <td>/api/v1/urls/shorten</td>
+            <td>API Key + JWT</td>
+        </tr>
+        <tr>
+            <td>GET</td>
+            <td>/api/v1/urls</td>
+            <td>API Key + JWT</td>
+        </tr>
+        <tr>
+            <td>GET</td>
+            <td>/api/v1/urls/:shortCode</td>
+            <td>API Key + JWT</td>
+        </tr>
+        <tr>
+            <td>PUT</td>
+            <td>/api/v1/urls/:shortCode</td>
+            <td>API Key + JWT</td>
+        </tr>
+        <tr>
+            <td>DELETE</td>
+            <td>/api/v1/urls/:shortCode</td>
+            <td>API Key + JWT</td>
+        </tr>
+        <tr>
+            <td>PATCH</td>
+            <td>/api/v1/urls/:shortCode/toggle</td>
+            <td>API Key + JWT</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>QR Code Management</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Method</th>
+            <th>Endpoint</th>
+            <th>Authentication</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>POST</td>
+            <td>/api/v1/urls/:shortCode/qr</td>
+            <td>API Key + JWT</td>
+        </tr>
+        <tr>
+            <td>GET</td>
+            <td>/api/v1/urls/:shortCode/qr</td>
+            <td>API Key + JWT</td>
+        </tr>
+        <tr>
+            <td>GET</td>
+            <td>/api/v1/urls/:shortCode/qr/download</td>
+            <td>API Key + JWT</td>
+        </tr>
+        <tr>
+            <td>PUT</td>
+            <td>/api/v1/urls/:shortCode/qr</td>
+            <td>API Key + JWT</td>
+        </tr>
+        <tr>
+            <td>DELETE</td>
+            <td>/api/v1/urls/:shortCode/qr</td>
+            <td>API Key + JWT</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>Analytics and Dashboard</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Method</th>
+            <th>Endpoint</th>
+            <th>Authentication</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>GET</td>
+            <td>/api/v1/urls/:shortCode/analytics</td>
+            <td>API Key</td>
+        </tr>
+        <tr>
+            <td>GET</td>
+            <td>/api/v1/dashboard</td>
+            <td>API Key</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>Redirect API</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Method</th>
+            <th>Endpoint</th>
+            <th>Authentication</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>GET</td>
+            <td>/:shortCode</td>
+            <td>Public</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>Super Admin APIs</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Method</th>
+            <th>Endpoint</th>
+            <th>Authentication</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>POST</td>
+            <td>/api/v1/admin/users</td>
+            <td>Super Admin API Key</td>
+        </tr>
+        <tr>
+            <td>GET</td>
+            <td>/api/v1/admin/users</td>
+            <td>Super Admin API Key</td>
+        </tr>
+        <tr>
+            <td>GET</td>
+            <td>/api/v1/admin/users/:userId</td>
+            <td>Super Admin API Key</td>
+        </tr>
+        <tr>
+            <td>PUT</td>
+            <td>/api/v1/admin/users/:userId</td>
+            <td>Super Admin API Key</td>
+        </tr>
+        <tr>
+            <td>DELETE</td>
+            <td>/api/v1/admin/users/:userId</td>
+            <td>Super Admin API Key</td>
+        </tr>
+        <tr>
+            <td>GET</td>
+            <td>/api/v1/admin/users/:userId/permissions</td>
+            <td>Super Admin API Key</td>
+        </tr>
+        <tr>
+            <td>PUT</td>
+            <td>/api/v1/admin/users/:userId/permissions/:feature</td>
+            <td>Super Admin API Key</td>
+        </tr>
+        <tr>
+            <td>DELETE</td>
+            <td>/api/v1/admin/users/:userId/permissions/:feature</td>
+            <td>Super Admin API Key</td>
+        </tr>
+        <tr>
+            <td>POST</td>
+            <td>/api/v1/admin/users/:userId/api-key/rotate</td>
+            <td>Super Admin API Key</td>
+        </tr>
+        <tr>
+            <td>PATCH</td>
+            <td>/api/v1/admin/users/:userId/api-key/revoke</td>
+            <td>Super Admin API Key</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="warning">
+    Public registration is disabled.
+    User operations are subject to assigned feature
+    permissions and resource ownership restrictions.
+    Super Admin endpoints require Super Admin privileges.
+    API keys and JWT tokens must be stored securely.
+</div>  
+
+        </section>
+
+        <section id="integration">
+
+            <h2>15. Node.js Integration</h2>
+
+<p>
+    The following example demonstrates how to integrate
+    the URL Shortener API into a Node.js application.
+</p>
+
+<h3>15.1 Environment Configuration</h3>
+
+<pre><code>API_BASE_URL=http://localhost:3000/api/v1
+API_EMAIL=user@example.com
+API_PASSWORD=YOUR_PASSWORD
+API_KEY=YOUR_API_KEY</code></pre>
+
+<h3>15.2 Login and Obtain Access Token</h3>
+
+<pre><code>const BASE_URL = process.env.API_BASE_URL;
+
+async function login() {
+
+    const response = await fetch(
+        `${BASE_URL}/auth/login`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: process.env.API_EMAIL,
+                password: process.env.API_PASSWORD
+            })
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.message || "Login failed");
+    }
+
+    return result.data;
+}</code></pre>
+
+<h3>15.3 Generate API Key</h3>
+
+<pre><code>async function generateApiKey(accessToken) {
+
+    const response = await fetch(
+        `${BASE_URL}/auth/api-key/generate`,
+        {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${accessToken}`
+            }
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            result.message || "API key generation failed"
+        );
+    }
+
+    return result.data.api_key;
+}</code></pre>
+
+<p>
+    Generate an API key only when one does not already
+    exist. Store the generated key securely for future use.
+</p>
+
+<h3>15.4 Access API Documentation</h3>
+
+<pre><code>async function getDocumentation() {
+
+    const response = await fetch(
+        `${BASE_URL}/docs`,
+        {
+            headers: {
+                "x-api-key": process.env.API_KEY
+            }
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error("Documentation access failed");
+    }
+
+    return await response.text();
+}</code></pre>
+
+<h3>15.5 Create a Short URL</h3>
+
+<pre><code>async function shortenUrl(accessToken, originalUrl) {
+
+    const response = await fetch(
+        `${BASE_URL}/urls/shorten`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "x-api-key": process.env.API_KEY,
+                Authorization: `Bearer ${accessToken}`
+            },
+            body: JSON.stringify({
+                original_url: originalUrl
+            })
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            result.message || "URL shortening failed"
+        );
+    }
+
+    return result.data;
+}</code></pre>
+
+<h3>15.6 Example Usage</h3>
+
+<pre><code>async function main() {
+
+    const session = await login();
+
+    const result = await shortenUrl(
+        session.token,
+        "https://www.example.com"
+    );
+
+    console.log(result);
+}
+
+main().catch(error => {
+    console.error(error.message);
+});</code></pre>
+
+<div class="warning">
+    Keep environment variables and credentials on the
+    server side. Never commit the .env file to GitHub.
+    Use HTTPS for production integrations.
+</div>
+        </section>
+
+        <section id="permissions">
+            <h2>16. Feature Permissions</h2>
+
+<p>
+    The API uses role-based access control and feature-level
+    permissions to restrict access to authorized resources.
+</p>
+
+<h3>16.1 User Roles</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Role</th>
+            <th>Access Level</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>superadmin</td>
+            <td>Administrative access and feature management</td>
+        </tr>
+        <tr>
+            <td>user</td>
+            <td>Access based on assigned feature permissions</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>16.2 Supported Features</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Feature</th>
+            <th>Description</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>shortlinks</td>
+            <td>URL management and analytics</td>
+        </tr>
+        <tr>
+            <td>qr_codes</td>
+            <td>QR code management</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>16.3 Permission Types</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Permission</th>
+            <th>Allowed Operation</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>can_view</td>
+            <td>Retrieve and view resources</td>
+        </tr>
+        <tr>
+            <td>can_create</td>
+            <td>Create new resources</td>
+        </tr>
+        <tr>
+            <td>can_update</td>
+            <td>Modify existing resources</td>
+        </tr>
+        <tr>
+            <td>can_delete</td>
+            <td>Delete existing resources</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>16.4 Permission Rules</h3>
+
+<ul>
+    <li>Super Admin assigns and revokes feature permissions.</li>
+
+    <li>Normal users cannot modify their own permissions.</li>
+
+    <li>Normal users can access only their authorized resources.</li>
+
+    <li>A valid API key does not automatically grant all permissions.</li>
+
+    <li>Super Admin bypasses feature-level permission restrictions.</li>
+
+    <li>Documentation access requires a valid API key,
+        regardless of feature permissions.</li>
+</ul>
+
+<h3>16.5 Permission Denied</h3>
+
+<p>
+    If an authenticated user does not have the required
+    permission, the API returns 403 Forbidden.
+</p>
+
+<div class="warning">
+    Contact the Super Admin if additional feature permissions
+    are required. Authentication and authorization are
+    separate security mechanisms.
+</div>
+
+
+        </section>
+
+        <section id="errors">
+<h2>17. Error Codes and Response Handling</h2>
+
+<p>
+    The API uses standard HTTP status codes to indicate
+    successful requests, validation errors, authentication
+    failures and server errors.
+</p>
+
+<h3>17.1 HTTP Status Codes</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Status Code</th>
+            <th>Status</th>
+            <th>Description</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>200</td>
+            <td>OK</td>
+            <td>Request completed successfully.</td>
+        </tr>
+        <tr>
+            <td>201</td>
+            <td>Created</td>
+            <td>Resource created successfully.</td>
+        </tr>
+        <tr>
+            <td>400</td>
+            <td>Bad Request</td>
+            <td>Invalid request body or parameters.</td>
+        </tr>
+        <tr>
+            <td>401</td>
+            <td>Unauthorized</td>
+            <td>Missing, invalid, expired or revoked credentials.</td>
+        </tr>
+        <tr>
+            <td>403</td>
+            <td>Forbidden</td>
+            <td>Insufficient permissions or restricted operation.</td>
+        </tr>
+        <tr>
+            <td>404</td>
+            <td>Not Found</td>
+            <td>Requested resource does not exist or is unavailable.</td>
+        </tr>
+        <tr>
+            <td>409</td>
+            <td>Conflict</td>
+            <td>Duplicate resource or conflicting operation.</td>
+        </tr>
+        <tr>
+            <td>429</td>
+            <td>Too Many Requests</td>
+            <td>Request rate limit exceeded.</td>
+        </tr>
+        <tr>
+            <td>500</td>
+            <td>Internal Server Error</td>
+            <td>An unexpected server-side error occurred.</td>
+        </tr>
+
+        <tr>
+    <td>503</td>
+    <td>Service Unavailable</td>
+    <td>Unable to generate a unique short code after
+        10 attempts. Please try again.</td>
+</tr>
+    </tbody>
+</table>
+
+<h3>17.2 Example Error Response</h3>
+
+<pre><code>{
+    "success": false,
+    "message": "Valid API key is required"
+}</code></pre>
+
+<h3>17.3 Authentication Identity Mismatch</h3>
+
+<pre><code>{
+    "success": false,
+    "message": "API key and authentication token belong to different users",
+    "code": "AUTH_IDENTITY_MISMATCH"
+}</code></pre>
+
+<h3>17.4 Error Handling Guidelines</h3>
+
+<ul>
+    <li>400 - Validate and correct the request data.</li>
+
+    <li>401 - Check credentials and renew expired access
+        tokens when appropriate.</li>
+
+    <li>403 - Verify permissions and credential ownership.</li>
+
+    <li>404 - Verify the requested endpoint or resource.</li>
+
+    <li>409 - Resolve the conflicting or duplicate resource.</li>
+
+    <li>429 - Wait before retrying the request.</li>
+
+    <li>500 - Contact the API administrator if the error
+        persists.</li>
+</ul>
+
+<div class="warning">
+    Never expose passwords, API keys, authentication tokens
+    or sensitive server information in application logs.
+    Error response fields may vary depending on the endpoint.
+</div>
+
+        </section>
+
+        <section id="security">
+
+            <h2>18. Security Guidelines</h2>
+
+<p>
+    Follow these security guidelines when integrating
+    the URL Shortener and QR Code Generator API.
+</p>
+
+<h3>18.1 API Key Security</h3>
+
+<ul>
+    <li>Store API keys securely using environment variables.</li>
+
+    <li>Never expose API keys in frontend code or public repositories.</li>
+
+    <li>Always send API keys through the x-api-key header.</li>
+
+    <li>Never include API keys in URLs or query parameters.</li>
+
+    <li>Rotate compromised API keys immediately.</li>
+
+    <li>Store newly generated API keys securely because
+        the complete key cannot be retrieved later.</li>
+</ul>
+
+<h3>18.2 JWT and Session Security</h3>
+
+<ul>
+    <li>Store access tokens and refresh tokens securely.</li>
+
+    <li>Use refresh tokens to renew expired access tokens.</li>
+
+    <li>Replace old refresh tokens after successful token rotation.</li>
+
+    <li>Never reuse previously rotated refresh tokens.</li>
+
+    <li>Use the logout endpoint to terminate the current session.</li>
+
+    <li>Use API keys and JWT tokens belonging to the same
+        user for combined authentication.</li>
+</ul>
+
+<h3>18.3 Password Security</h3>
+
+<ul>
+    <li>Use strong and unique passwords.</li>
+
+    <li>Never share passwords through public communication channels.</li>
+
+    <li>Never store plaintext passwords in application logs.</li>
+
+    <li>Keep account credentials confidential.</li>
+</ul>
+
+<h3>18.4 Rate Limiting</h3>
+
+<ul>
+    <li>Respect the configured API request limits.</li>
+
+    <li>Avoid repeated unsuccessful login attempts.</li>
+
+    <li>API key generation and rotation share a limit
+        of five requests per user within 15 minutes.</li>
+
+    <li>Wait before retrying requests after receiving
+        a 429 Too Many Requests response.</li>
+</ul>
+
+<h3>18.5 Access Control</h3>
+
+<ul>
+    <li>Access only resources you are authorized to manage.</li>
+
+    <li>Follow the feature permissions assigned by the Super Admin.</li>
+
+    <li>Report suspicious activity or compromised credentials.</li>
+
+    <li>Contact the Super Admin for revoked or expired API keys.</li>
+</ul>
+
+<h3>18.6 Secure Integration</h3>
+
+<ul>
+    <li>Use HTTPS in production environments.</li>
+
+    <li>Keep application dependencies updated.</li>
+
+    <li>Exclude .env files from version control.</li>
+
+    <li>Never expose sensitive credentials in error responses or logs.</li>
+
+    <li>Monitor API usage and authentication failures.</li>
+</ul>
+
+<div class="warning">
+    API keys, passwords, access tokens and refresh tokens
+    are confidential credentials. The welcome email does
+    not contain any of these credentials or the protected
+    documentation link.
+</div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<footer>
+
+    <p>URL Shortener and QR Code Generator Team</p>
+
+    <p>REST API v1 | Developer Documentation</p>
+
+</footer>
+
+</body>
+</html>
