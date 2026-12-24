@@ -9,8 +9,6 @@ const logger = require("../config/logger");
 const path = require("path");
 const fs = require("fs").promises;
 
-
-
 // ==========================================
 // COMMON HELPER FUNCTIONS
 // ==========================================
@@ -74,8 +72,6 @@ const getQRFilePath = (fileName) => {
   return path.join(QR_DIRECTORY, fileName);
 };
 
-
-
 // Log successful QR operation
 const logSuccess = (req, action, statusCode) => {
 
@@ -111,8 +107,8 @@ const handleError = (req, res, error, action) => {
   }
 };
 
-// Format QR response
-const formatQRResponse = (url) => {
+// Format QR response with scan tracking URL
+const formatQRResponse = (url, qr) => {
 
   const baseUrl = (
     process.env.BASE_URL || "http://localhost:3000"
@@ -122,7 +118,10 @@ const formatQRResponse = (url) => {
     short_code: url.short_code,
 
     short_url:
-      `${baseUrl}/${url.short_code}`,
+      qr.shortUrl,
+
+    qr_tracking_url:
+      qr.qrTrackingUrl,
 
     qr_code_url:
       `${baseUrl}/api/v1/urls/${url.short_code}/qr`,
@@ -168,7 +167,8 @@ const recoverQRFile = async (fileName) => {
 // ==========================================
 
 const generateQR = async (req, res) => {
-    let generatedFileName = null;
+
+  let generatedFileName = null;
 
   try {
 
@@ -185,8 +185,9 @@ const generateQR = async (req, res) => {
       });
     }
 
-    // Generate physical PNG image
+    // Generate physical PNG with QR tracking URL
     const qr = await generateQRCode(url.short_code);
+
     generatedFileName = qr.fileName;
 
     // Save filename in database
@@ -211,20 +212,20 @@ const generateQR = async (req, res) => {
     return res.status(201).json({
       success: true,
       message: "QR code generated successfully",
-      data: formatQRResponse(url)
+      data: formatQRResponse(url, qr)
     });
 
   } catch (error) {
 
-  await recoverQRFile(generatedFileName);
+    await recoverQRFile(generatedFileName);
 
-  return handleError(
-    req,
-    res,
-    error,
-    "QR_CREATE_ERROR"
-  );
-}
+    return handleError(
+      req,
+      res,
+      error,
+      "QR_CREATE_ERROR"
+    );
+  }
 };
 
 // ==========================================
@@ -333,7 +334,8 @@ const downloadQR = async (req, res) => {
 // ==========================================
 
 const regenerateQR = async (req, res) => {
-    let generatedFileName = null;
+
+  let generatedFileName = null;
 
   try {
 
@@ -351,8 +353,9 @@ const regenerateQR = async (req, res) => {
 
     const oldFileName = url.qr_code_path;
 
-    // Generate replacement QR image
+    // Generate replacement QR with tracking URL
     const qr = await generateQRCode(url.short_code);
+
     generatedFileName = qr.fileName;
 
     // Update database reference
@@ -381,23 +384,20 @@ const regenerateQR = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "QR code regenerated successfully",
-      data: formatQRResponse(url)
+      data: formatQRResponse(url, qr)
     });
-} catch (error) {
 
-  console.error("QR regeneration error:", error.message);
-  console.error(error.stack);
+  } catch (error) {
 
-  await recoverQRFile(generatedFileName);
+    await recoverQRFile(generatedFileName);
 
-  return handleError(
-    req,
-    res,
-    error,
-    "QR_UPDATE_ERROR"
-  );
-}
-  
+    return handleError(
+      req,
+      res,
+      error,
+      "QR_UPDATE_ERROR"
+    );
+  }
 };
 
 // ==========================================

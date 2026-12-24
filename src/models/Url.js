@@ -233,7 +233,7 @@ class Url {
     return rows;
   }
 
-    // ==========================================
+  // ==========================================
   // 11. UPDATE AUTHORIZED URL
   // ==========================================
 
@@ -271,48 +271,46 @@ class Url {
   }
 
   // ==========================================
-  // 12. DELETE AUTHORIZED URL
+  // 12. DELETE AUTHORIZED URL WITH QR REFERENCE
   // ==========================================
 
-  // ==========================================
-// DELETE AUTHORIZED URL WITH QR REFERENCE
-// ==========================================
+  static async deleteAuthorized(shortCode, user) {
 
-static async deleteAuthorized(shortCode, user) {
+    this.validateUser(user);
 
-  this.validateUser(user);
+    return knex.transaction(async (trx) => {
 
-  return knex.transaction(async (trx) => {
+      const query = trx("urls")
+        .where("short_code", shortCode);
 
-    const query = trx("urls")
-      .where("short_code", shortCode);
+      // Restrict normal users to their own records
+      if (user.role !== "superadmin") {
+        query.where("user_id", user.id);
+      }
 
-    // Restrict normal users to their own records
-    if (user.role !== "superadmin") {
-      query.where("user_id", user.id);
-    }
+      // Lock the record during deletion
+      const url = await query
+        .select("id", "qr_code_path")
+        .forUpdate()
+        .first();
 
-    // Lock the record during deletion
-    const url = await query
-      .select("id", "qr_code_path")
-      .forUpdate()
-      .first();
+      if (!url) {
+        return null;
+      }
 
-    if (!url) {
-      return null;
-    }
+      // Delete the database record
+      await trx("urls")
+        .where("id", url.id)
+        .delete();
 
-    // Delete the database record
-    await trx("urls")
-      .where("id", url.id)
-      .delete();
+      return {
+        id: url.id,
+        qr_code_path: url.qr_code_path
+      };
 
-    return {
-      id: url.id,
-      qr_code_path: url.qr_code_path
-    };
-  });
-}
+    });
+
+  }
 
   // ==========================================
   // 13. TOGGLE AUTHORIZED URL STATUS
@@ -341,6 +339,7 @@ static async deleteAuthorized(shortCode, user) {
 
     return result.affectedRows;
   }
+
   // ==========================================
   // 14. SAVE QR CODE
   // ==========================================
@@ -370,7 +369,7 @@ static async deleteAuthorized(shortCode, user) {
     return result.affectedRows;
   }
 
-    // ==========================================
+  // ==========================================
   // 15. REPLACE QR CODE
   // ==========================================
 
@@ -408,7 +407,7 @@ static async deleteAuthorized(shortCode, user) {
     return result.affectedRows;
   }
 
-    // ==========================================
+  // ==========================================
   // 16. REMOVE QR CODE
   // ==========================================
 
@@ -440,170 +439,189 @@ static async deleteAuthorized(shortCode, user) {
 
     return result.affectedRows;
   }
-// ==========================================
-// 17. CHECK QR FILE DATABASE REFERENCE
-// ==========================================
 
-static async isQRFileReferenced(fileName) {
+  // ==========================================
+  // 17. CHECK QR FILE DATABASE REFERENCE
+  // ==========================================
 
-  const [rows] = await db.execute(
-    `SELECT id
-     FROM urls
-     WHERE qr_code_path = ?
-     LIMIT 1`,
-    [fileName]
-  );
+  static async isQRFileReferenced(fileName) {
 
-  return rows.length > 0;
-}
+    const [rows] = await db.execute(
+      `SELECT id
+       FROM urls
+       WHERE qr_code_path = ?
+       LIMIT 1`,
+      [fileName]
+    );
 
-// ==========================================
-// 18. RESOLVE URL AND RECORD CLICK
-// ==========================================
+    return rows.length > 0;
+  }
 
-static async resolveAndRecordClick(
-  shortCode,
-  visitorInfo
-) {
+  // ==========================================
+  // 18. RESOLVE URL AND RECORD CLICK / QR SCAN
+  // ==========================================
 
-  return knex.transaction(async (trx) => {
+  static async resolveAndRecordClick(
+    shortCode,
+    visitorInfo
+  ) {
 
-    // Find matching short code or custom alias
-    const matches = await trx("urls")
-      .where(function () {
+    // Validate analytics traffic source
+    const allowedSources = [
+      "direct",
+      "qr",
+      "unknown"
+    ];
 
-        this.where("short_code", shortCode)
-          .orWhere("custom_alias", shortCode);
+    const trafficSource = allowedSources.includes(
+      visitorInfo.traffic_source
+    )
+      ? visitorInfo.traffic_source
+      : "unknown";
 
-      })
-      .select(
-        "id",
-        "original_url",
-        "short_code",
-        "custom_alias",
-        "is_active",
-        "expires_at"
-      )
-      .forUpdate();
+    return knex.transaction(async (trx) => {
 
-    // URL does not exist
-    if (matches.length === 0) {
+      // Find matching short code or custom alias
+      const matches = await trx("urls")
+        .where(function () {
 
-      return {
-        success: false,
-        reason: "NOT_FOUND"
-      };
+          this.where("short_code", shortCode)
+            .orWhere("custom_alias", shortCode);
 
-    }
-
-    // Prevent ambiguous short code resolution
-    if (matches.length > 1) {
-
-      return {
-        success: false,
-        reason: "AMBIGUOUS_CODE"
-      };
-
-    }
-
-    const url = matches[0];
-
-    // Check active status
-    if (!url.is_active) {
-
-      return {
-        success: false,
-        reason: "INACTIVE"
-      };
-
-    }
-
-    // Check expiration
-    if (
-      url.expires_at &&
-      new Date(url.expires_at).getTime() <= Date.now()
-    ) {
-
-      return {
-        success: false,
-        reason: "EXPIRED"
-      };
-
-    }
-
-    // Validate stored destination URL
-    try {
-
-      const destination = new URL(url.original_url);
-
-      if (
-        !["http:", "https:"].includes(
-          destination.protocol
+        })
+        .select(
+          "id",
+          "original_url",
+          "short_code",
+          "custom_alias",
+          "is_active",
+          "expires_at"
         )
-      ) {
+        .forUpdate();
 
-        throw new Error("Invalid destination");
+      // URL does not exist
+      if (matches.length === 0) {
+
+        return {
+          success: false,
+          reason: "NOT_FOUND"
+        };
 
       }
 
-    } catch {
+      // Prevent ambiguous short code resolution
+      if (matches.length > 1) {
+
+        return {
+          success: false,
+          reason: "AMBIGUOUS_CODE"
+        };
+
+      }
+
+      const url = matches[0];
+
+      // Check active status
+      if (!url.is_active) {
+
+        return {
+          success: false,
+          reason: "INACTIVE"
+        };
+
+      }
+
+      // Check expiration
+      if (
+        url.expires_at &&
+        new Date(url.expires_at).getTime() <= Date.now()
+      ) {
+
+        return {
+          success: false,
+          reason: "EXPIRED"
+        };
+
+      }
+
+      // Validate stored destination URL
+      try {
+
+        const destination = new URL(url.original_url);
+
+        if (
+          !["http:", "https:"].includes(
+            destination.protocol
+          )
+        ) {
+
+          throw new Error("Invalid destination");
+
+        }
+
+      } catch {
+
+        return {
+          success: false,
+          reason: "INVALID_DESTINATION"
+        };
+
+      }
+
+      // Insert visitor analytics with traffic source
+      await trx("url_analytics").insert({
+
+        url_id: url.id,
+
+        ip_address:
+          visitorInfo.ip_address ?? null,
+
+        user_agent:
+          visitorInfo.user_agent ?? null,
+
+        referer:
+          visitorInfo.referer ?? null,
+
+        country:
+          visitorInfo.country ?? null,
+
+        city:
+          visitorInfo.city ?? null,
+
+        device_type:
+          visitorInfo.device_type ?? null,
+
+        browser:
+          visitorInfo.browser ?? null,
+
+        os:
+          visitorInfo.os ?? null,
+
+        traffic_source:
+          trafficSource
+
+      });
+
+      // Increment total URL visit count
+      await trx("urls")
+        .where("id", url.id)
+        .increment("click_count", 1);
 
       return {
-        success: false,
-        reason: "INVALID_DESTINATION"
+
+        success: true,
+
+        url: {
+          id: url.id,
+          original_url: url.original_url,
+          short_code: url.short_code
+        }
+
       };
-
-    }
-
-    // Insert visitor analytics
-    await trx("url_analytics").insert({
-
-      url_id: url.id,
-
-      ip_address:
-        visitorInfo.ip_address ?? null,
-
-      user_agent:
-        visitorInfo.user_agent ?? null,
-
-      referer:
-        visitorInfo.referer ?? null,
-
-      country:
-        visitorInfo.country ?? null,
-
-      city:
-        visitorInfo.city ?? null,
-
-      device_type:
-        visitorInfo.device_type ?? null,
-
-      browser:
-        visitorInfo.browser ?? null,
-
-      os:
-        visitorInfo.os ?? null
 
     });
 
-    // Increment URL click count
-    await trx("urls")
-      .where("id", url.id)
-      .increment("click_count", 1);
-
-    return {
-
-      success: true,
-
-      url: {
-        id: url.id,
-        original_url: url.original_url,
-        short_code: url.short_code
-      }
-
-    };
-  });
-}
+  }
 
 }
 

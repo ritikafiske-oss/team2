@@ -225,10 +225,12 @@
 
 <a href="#qr">10. QR Code Management</a>
 
+<a href="#qr-reports">10A. QR Scan Reports</a>
 <a href="#analytics">11. Analytics and Dashboard</a>
 
 <a href="#redirect">12. Redirect API</a>
 
+<a href="#health">12A. Health Check</a>
 <a href="#admin">13. Super Admin APIs</a>
 
 <a href="#endpoints">14. Complete API Reference</a>
@@ -272,7 +274,9 @@
                 <li>Custom URL aliases</li>
                 <li>URL management</li>
                 <li>QR code generation</li>
-                <li>QR code viewing and downloading</li>
+                <li>QR scan reports and device/browser statistics</li>
+<li>Database connectivity health check</li>
+<li>QR code viewing and downloading</li>
                 <li>Role-based access control</li>
                 <li>Feature-based permissions</li>
                 <li>API key authentication</li>
@@ -988,7 +992,17 @@ Authorization: Bearer YOUR_ACCESS_TOKEN</code></pre>
         Requires QR code delete permission.
     </p>
 
-    <h3>10.6 Required Permissions</h3>
+    <h3>QR Generation and Regeneration Response</h3>
+<p>Generation returns 201; regeneration returns 200. Example response data:</p>
+<pre><code>{
+    "short_code": "ABC123",
+    "short_url": "http://localhost:3000/ABC123",
+    "qr_tracking_url": "http://localhost:3000/q/ABC123",
+    "qr_code_url": "http://localhost:3000/api/v1/urls/ABC123/qr",
+    "download_url": "http://localhost:3000/api/v1/urls/ABC123/qr/download"
+}</code></pre>
+<p>View and download return PNG images. Regenerate older QR images to encode the tracking URL. Previously distributed images must be replaced. Use a reachable HTTPS base URL for production; localhost is not reachable from a separate phone.</p>
+<h3>10.6 Required Permissions</h3>
 
     <table>
         <thead>
@@ -1028,6 +1042,47 @@ Authorization: Bearer YOUR_ACCESS_TOKEN</code></pre>
         assigned by the Super Admin.
     </div>
 
+</section>
+<section id="qr-reports">
+<h2>10A. QR Scan Reports</h2>
+<p>Reports count successful visits through the QR tracking route, not camera detections or unique visitors. Manual visits and automated requests may also count. Ordinary shortlink redirects and historical events with unknown traffic source are excluded from QR counts.</p>
+<h3>Authentication and permissions</h3>
+<pre><code>x-api-key: YOUR_API_KEY
+Authorization: Bearer YOUR_ACCESS_TOKEN</code></pre>
+<p>Both credentials must belong to the same user. Normal users require qr_codes can_view permission and can access only their own links. Super Admin can access all links. No request body is required.</p>
+<h3>Shortlink QR Report</h3>
+<pre><code>GET /api/v1/urls/:shortCode/qr/report</code></pre>
+<h4>Example response — 200 OK</h4>
+<pre><code>{
+    "success": true,
+    "message": "Shortlink QR report retrieved successfully",
+    "data": {
+        "short_code": "ABC123",
+        "total_scans": 1,
+        "devices": [{"device": "desktop", "total_scans": 1}],
+        "browsers": [{"browser": "Chrome", "total_scans": 1}]
+    }
+}</code></pre>
+<h3>All Shortlink QR Report</h3>
+<pre><code>GET /api/v1/urls/qr/report</code></pre>
+<h4>Example response — 200 OK</h4>
+<pre><code>{
+    "success": true,
+    "message": "All shortlink QR report retrieved successfully",
+    "data": {
+        "total_shortlinks": 2,
+        "total_scans": 1,
+        "devices": [{"device": "desktop", "total_scans": 1}],
+        "browsers": [{"browser": "Chrome", "total_scans": 1}],
+        "shortlinks": [
+            {"short_code": "ABC123", "total_scans": 1},
+            {"short_code": "DEF456", "total_scans": 0}
+        ]
+    }
+}</code></pre>
+<p>Combined reports include authorized links with zero scans. Missing device or browser information is grouped as Unknown. Device and browser detection is based on the user-agent header and is approximate.</p>
+<h3>Status codes</h3>
+<p>200: success; 400: invalid short code; 401: missing or invalid credentials; 403: permission denied or identity mismatch; 404: shortlink not found or not authorized; 429: rate limit exceeded; 500: server error.</p>
 </section>
 <section id="analytics">
 
@@ -1130,7 +1185,10 @@ Permission: can_view</code></pre>
         an API key or JWT access token to open a short URL.
     </p>
 
-    <h3>Redirect Conditions</h3>
+    <h3>QR Tracking Redirect</h3>
+<pre><code>GET /q/:shortCode</code></pre>
+<p>Public endpoint, no credentials required. A successful request records a QR traffic event and returns 302 with the original destination in the Location header. Both ordinary and QR redirects contribute to general click tracking. HEAD requests to either redirect route return 405 without recording a click. Missing links return 404; inactive or expired links return 410; rate-limited requests return 429.</p>
+<h3>Redirect Conditions</h3>
 
     <ul>
         <li>The short code must exist.</li>
@@ -1161,6 +1219,29 @@ Permission: can_view</code></pre>
 
 </section>
 
+<section id="health">
+<h2>12A. Health Check</h2>
+<pre><code>GET /health</code></pre>
+<p>Public endpoint outside /api/v1. No authentication or request body required. Checks database connectivity using SELECT 1. Responses are not cached.</p>
+<h3>Example response — 200 OK</h3>
+<pre><code>{
+    "success": true,
+    "message": "Server is healthy",
+    "status": "healthy",
+    "server": "running",
+    "database": "connected",
+    "timestamp": "2026-12-23T00:00:00.000Z"
+}</code></pre>
+<h3>Example response — 503 Service Unavailable</h3>
+<pre><code>{
+    "success": false,
+    "message": "Database connectivity check failed",
+    "status": "unhealthy",
+    "server": "running",
+    "database": "unavailable",
+    "timestamp": "2026-12-23T00:00:00.000Z"
+}</code></pre>
+</section>
 <section id="admin">
 
     <h2>13. Super Admin APIs</h2>
@@ -1525,6 +1606,13 @@ Permission: can_view</code></pre>
     </tbody>
 </table>
 
+<h3>QR Reports and Health Check</h3>
+<table><thead><tr><th>Method</th><th>Endpoint</th><th>Authentication</th></tr></thead><tbody>
+<tr><td>GET</td><td>/api/v1/urls/:shortCode/qr/report</td><td>API Key + JWT</td></tr>
+<tr><td>GET</td><td>/api/v1/urls/qr/report</td><td>API Key + JWT</td></tr>
+<tr><td>GET</td><td>/q/:shortCode</td><td>Public</td></tr>
+<tr><td>GET</td><td>/health</td><td>Public</td></tr>
+</tbody></table>
 <h3>Super Admin APIs</h3>
 
 <table>
@@ -1794,7 +1882,7 @@ main().catch(error => {
         </tr>
         <tr>
             <td>qr_codes</td>
-            <td>QR code management</td>
+            <td>QR code management and scan reports</td>
         </tr>
     </tbody>
 </table>
@@ -1930,8 +2018,7 @@ main().catch(error => {
         <tr>
     <td>503</td>
     <td>Service Unavailable</td>
-    <td>Unable to generate a unique short code after
-        10 attempts. Please try again.</td>
+    <td>Database connectivity unavailable or unique short code generation exhausted.</td>
 </tr>
     </tbody>
 </table>

@@ -1,3 +1,5 @@
+const express = require("express");
+
 const {
   generateQR,
   viewQR,
@@ -6,7 +8,10 @@ const {
   deleteQR
 } = require("../controllers/qrController");
 
-const express = require("express");
+const {
+  getShortlinkQRReport,
+  getAllShortlinkQRReport
+} = require("../controllers/qrReportController");
 
 const {
   shortenUrl,
@@ -53,7 +58,29 @@ router.get(
 );
 
 // ==========================================
-// 3. GET URL DETAILS
+// 3. GET ALL SHORTLINK QR REPORT
+// ==========================================
+
+router.get(
+  "/qr/report",
+  authenticate,
+  requireFeaturePermission("qr_codes", "can_view"),
+  getAllShortlinkQRReport
+);
+
+// ==========================================
+// 4. GET SINGLE SHORTLINK QR REPORT
+// ==========================================
+
+router.get(
+  "/:shortCode/qr/report",
+  authenticate,
+  requireFeaturePermission("qr_codes", "can_view"),
+  getShortlinkQRReport
+);
+
+// ==========================================
+// 5. GET URL DETAILS
 // ==========================================
 
 router.get(
@@ -64,7 +91,7 @@ router.get(
 );
 
 // ==========================================
-// 4. UPDATE URL
+// 6. UPDATE URL
 // ==========================================
 
 router.put(
@@ -76,7 +103,7 @@ router.put(
 );
 
 // ==========================================
-// 5. DELETE URL
+// 7. DELETE URL
 // ==========================================
 
 router.delete(
@@ -87,7 +114,7 @@ router.delete(
 );
 
 // ==========================================
-// 6. TOGGLE URL ACTIVE STATUS
+// 8. TOGGLE URL ACTIVE STATUS
 // ==========================================
 
 router.patch(
@@ -98,7 +125,7 @@ router.patch(
 );
 
 // ==========================================
-// 7. GENERATE QR CODE
+// 9. GENERATE QR CODE
 // ==========================================
 
 router.post(
@@ -109,7 +136,7 @@ router.post(
 );
 
 // ==========================================
-// 8. VIEW QR CODE
+// 10. VIEW QR CODE
 // ==========================================
 
 router.get(
@@ -120,7 +147,7 @@ router.get(
 );
 
 // ==========================================
-// 9. DOWNLOAD QR CODE
+// 11. DOWNLOAD QR CODE
 // ==========================================
 
 router.get(
@@ -131,7 +158,7 @@ router.get(
 );
 
 // ==========================================
-// 10. REGENERATE QR CODE
+// 12. REGENERATE QR CODE
 // ==========================================
 
 router.put(
@@ -142,7 +169,7 @@ router.put(
 );
 
 // ==========================================
-// 11. DELETE QR CODE
+// 13. DELETE QR CODE
 // ==========================================
 
 router.delete(

@@ -7,16 +7,16 @@ const {
 } = require("../utils/visitorInfo");
 
 // ==========================================
-// REDIRECT TO ORIGINAL URL
+// COMMON REDIRECT AND ANALYTICS HANDLER
 // ==========================================
 
-const redirectToOriginalUrl = async (req, res) => {
+const handleRedirect = async (req, res, trafficSource) => {
 
   try {
 
     const { shortCode } = req.params;
 
-    // Support both generated codes and custom aliases
+    // Support generated codes and custom aliases
     if (
       !/^[a-zA-Z0-9_-]{1,50}$/.test(shortCode)
     ) {
@@ -31,8 +31,11 @@ const redirectToOriginalUrl = async (req, res) => {
     // Prevent caching of redirect responses
     res.set("Cache-Control", "no-store");
 
-    // Extract visitor information
-    const visitorInfo = getVisitorInfo(req);
+    // Extract visitor information and traffic source
+    const visitorInfo = {
+      ...getVisitorInfo(req),
+      traffic_source: trafficSource
+    };
 
     // Resolve URL and record analytics
     const result = await Url.resolveAndRecordClick(
@@ -101,7 +104,9 @@ const redirectToOriginalUrl = async (req, res) => {
 
       category: "application",
 
-      action: "URL_REDIRECT",
+      action: trafficSource === "qr"
+        ? "QR_SCAN_REDIRECT"
+        : "URL_REDIRECT",
 
       requestId: req.requestId,
 
@@ -143,6 +148,31 @@ const redirectToOriginalUrl = async (req, res) => {
   }
 };
 
+// ==========================================
+// NORMAL SHORTLINK REDIRECT
+// ==========================================
+
+const redirectToOriginalUrl = async (req, res) => {
+
+  return handleRedirect(req, res, "direct");
+
+};
+
+// ==========================================
+// QR CODE SCAN REDIRECT
+// ==========================================
+
+const redirectFromQRCode = async (req, res) => {
+
+  return handleRedirect(req, res, "qr");
+
+};
+
+// ==========================================
+// EXPORT CONTROLLERS
+// ==========================================
+
 module.exports = {
-  redirectToOriginalUrl
+  redirectToOriginalUrl,
+  redirectFromQRCode
 };

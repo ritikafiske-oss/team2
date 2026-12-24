@@ -1,7 +1,8 @@
 const express = require("express");
 
 const {
-  redirectToOriginalUrl
+  redirectToOriginalUrl,
+  redirectFromQRCode
 } = require("../controllers/redirectController");
 
 const {
@@ -10,7 +11,24 @@ const {
 
 const router = express.Router();
 
-// HEAD requests do not record clicks
+// ==========================================
+// 1. PREVENT HEAD REQUESTS FROM RECORDING
+//    QR SCANS
+// ==========================================
+
+router.head("/q/:shortCode", (req, res) => {
+
+  res.set("Allow", "GET");
+
+  return res.status(405).end();
+
+});
+
+// ==========================================
+// 2. PREVENT HEAD REQUESTS FROM RECORDING
+//    NORMAL CLICKS
+// ==========================================
+
 router.head("/:shortCode", (req, res) => {
 
   res.set("Allow", "GET");
@@ -19,7 +37,24 @@ router.head("/:shortCode", (req, res) => {
 
 });
 
-// Public redirect with rate limiting
+// ==========================================
+// 3. PUBLIC QR CODE REDIRECT
+// ==========================================
+
+router.get(
+
+  "/q/:shortCode",
+
+  redirectRateLimiter,
+
+  redirectFromQRCode
+
+);
+
+// ==========================================
+// 4. PUBLIC NORMAL SHORTLINK REDIRECT
+// ==========================================
+
 router.get(
 
   "/:shortCode",
