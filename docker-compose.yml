@@ -25,4 +25,3 @@ services:
 
 volumes:
   url_shortener_mysql_data:
-
