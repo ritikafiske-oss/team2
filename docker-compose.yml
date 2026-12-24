@@ -3,24 +3,15 @@ services:
     image: mysql:8.0
     restart: unless-stopped
     environment:
-      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
-      MYSQL_DATABASE: ${DB_NAME:-url_shortener_db}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
     volumes:
       - url_shortener_mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
       interval: 5s
       timeout: 5s
       retries: 10
-
-  url-shortener-redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
 
   url-shortener-app:
     build:
@@ -29,21 +20,9 @@ services:
     depends_on:
       url-shortener-db:
         condition: service_healthy
-      url-shortener-redis:
-        condition: service_healthy
-    expose:
-      - "3006"
-    environment:
-      PORT: ${PORT:-3006}
-      NODE_ENV: ${NODE_ENV:-production}
-      DB_HOST: url-shortener-db
-      DB_PORT: 3306
-      DB_USER: ${DB_USER:-root}
-      DB_PASSWORD: ${DB_PASSWORD:-}
-      DB_NAME: ${DB_NAME:-url_shortener_db}
-      REDIS_HOST: url-shortener-redis
-      REDIS_PORT: 6379
-      BASE_URL: ${BASE_URL}
+    env_file:
+      - .env
 
 volumes:
   url_shortener_mysql_data:
+
