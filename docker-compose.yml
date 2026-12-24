@@ -20,7 +20,7 @@ services:
     depends_on:
       url-shortener-db:
         condition: service_healthy
-  ports:
+    ports:
       - "${PORT}:${PORT}"
     env_file:
       - .env
